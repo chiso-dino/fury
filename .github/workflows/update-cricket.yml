@@ -2,7 +2,7 @@ name: Update Cricket JSON
 
 on:
   schedule:
-    - cron: "*/5 * * * *" # Every 5 minutes (fastest GitHub Actions cron)
+    - cron: "*/5 * * * *" # Every 5 minutes
   workflow_dispatch: # Manual "Run workflow" button in Actions tab
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch and write cricket.json with header
+      - name: Fetch and write cricket.json in JSON database format
         env:
           API_URL: https://allrounderlive.com/api/cricket.json
           OUT_FILE: cricket.json
@@ -31,13 +31,17 @@ jobs:
           now_npt = datetime.now(npt).strftime("%I:%M %p NPT").lstrip("0")
 
           with open("raw.json", "r", encoding="utf-8") as f:
-              data = json.load(f)
+              matches = json.load(f)
 
-          header = f"Owner: COOL DINO\nLast Update: {now_npt}\n"
-          body = json.dumps(data, indent=2, ensure_ascii=False)
+          payload = {
+              "owner": "COOL DINO",
+              "last_update": now_npt,
+              "data": matches if isinstance(matches, list) else [matches]
+          }
 
           with open("cricket.json", "w", encoding="utf-8") as f:
-              f.write(header + body + "\n")
+              json.dump(payload, f, indent=2, ensure_ascii=False)
+              f.write("\n")
           PY
 
       - name: Commit and push if changed
